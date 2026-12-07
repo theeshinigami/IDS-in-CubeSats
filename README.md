@@ -34,6 +34,8 @@ python src/baseline.py Data/features_dataset.csv results/
 
 It takes under a minute on a laptop and writes `results.json` and `report.txt`.
 
+If you're reviewing the code, start with the comment block at the top of `src/baseline.py`. It walks through what the script does step by step. The script is meant as a reference point that later models get compared against, and it'll change as more data comes in.
+
 ## How the baseline works
 
 Cleaning drops the constant columns and turns cumulative counters (anything named COUNT or CNT) into how much they changed inside the window, because the raw value just keeps climbing over a run. It also removes timestamps, GPS time, orbit position, the opaque `APPDATA_n` event bytes, and any feature that never changes inside a run. That leaves 926 features.

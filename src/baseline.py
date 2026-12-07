@@ -1,6 +1,38 @@
-"""Baseline intrusion detection on windowed CubeSat telemetry features.
+"""Baseline intrusion detection for CubeSat telemetry.
 
-Usage: python baseline.py /path/to/features_dataset.csv OUTDIR
+What this file is for
+---------------------
+This is the first model for the project, and it's here as a reference point. Later
+models (including whatever ends up on the Raspberry Pi) get compared against these
+numbers. It's written for the data we have right now, which is one recording per
+class, so expect it to change as more runs come in.
+
+What it does, in order
+----------------------
+1. Loads Data/features_dataset.csv. Each row is a 20 second window of telemetry
+   summarised as mean/std/min/max/count per field, labelled normal, eps_abuse,
+   adcs_abuse or command_flood.
+2. Cleans the features (clean() and strict()). It drops columns that never change,
+   turns cumulative counters into "how much did this go up in the window", and
+   removes anything that only tells you which run or what time it is (timestamps,
+   GPS time, orbit position). Without that last step the model scores 100% by
+   reading a timestamp, which is meaningless.
+3. Splits each run by time: first 70% of windows to train, last 30% to test.
+   No shuffling, because neighbouring windows are near duplicates.
+4. Runs three experiments:
+   a. Supervised 4-class models (decision tree, random forest, logistic
+      regression), plus a random forest limited to its top 5/10/20 features to
+      see how small the model can get.
+   b. Unseen attack test. Train attack-vs-normal on two attacks, test on the
+      third, to see if the model catches attacks it wasn't trained on.
+   c. Anomaly detection trained on normal data only (isolation forest and a
+      max z-score), which is how a real IDS would have to work.
+5. Writes results.json (all the numbers) and report.txt (per-class reports,
+   confusion matrices and the decision tree's rules) to the output folder.
+
+Usage
+-----
+    python src/baseline.py Data/features_dataset.csv results/
 """
 import json
 import re
@@ -30,6 +62,7 @@ COUNTER_FIELD = re.compile(r"(COUNT|COUNTER|CNT|TICS|PASS)", re.I)
 
 
 def load(path):
+    """Read the feature CSV and split it into labels/metadata and the feature matrix."""
     df = pd.read_csv(path).sort_values(["run", "win_start"]).reset_index(drop=True)
     meta = df[["win_start", "label", "run"]]
     X = df.drop(columns=["win_start", "label", "run"])
@@ -37,6 +70,7 @@ def load(path):
 
 
 def clean(X):
+    """Drop orbit/time fields, turn counters into per-window deltas, drop constant columns."""
     cols = {}
     fields = {}
     for c in X.columns:
@@ -69,6 +103,7 @@ def strict(X, meta):
 
 
 def chrono_split(meta):
+    """Return a mask that is True for the first TRAIN_FRAC of windows in each run."""
     train = np.zeros(len(meta), bool)
     for run, idx in meta.groupby("run").groups.items():
         idx = np.array(sorted(idx, key=lambda i: meta.win_start[i]))
@@ -77,6 +112,7 @@ def chrono_split(meta):
 
 
 def binary_metrics(y_true, y_pred, score=None):
+    """Attack-vs-normal precision, recall, F1, false alarm rate and (if scores given) ROC AUC."""
     m = dict(precision=precision_score(y_true, y_pred, zero_division=0),
              recall=recall_score(y_true, y_pred, zero_division=0),
              f1=f1_score(y_true, y_pred, zero_division=0),
@@ -87,6 +123,7 @@ def binary_metrics(y_true, y_pred, score=None):
 
 
 def main(path, outdir):
+    """Run every experiment described at the top of the file and save the results."""
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     meta, Xraw = load(path)
