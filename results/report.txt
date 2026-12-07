@@ -1,0 +1,81 @@
+=== decision_tree_d4 (4-class, chronological 70/30) ===
+               precision    recall  f1-score   support
+
+   adcs_abuse      1.000     0.982     0.991        56
+command_flood      1.000     0.981     0.991        54
+    eps_abuse      0.968     1.000     0.984        60
+       normal      0.987     0.987     0.987        75
+
+     accuracy                          0.988       245
+    macro avg      0.989     0.988     0.988       245
+ weighted avg      0.988     0.988     0.988       245
+labels: ['adcs_abuse', 'command_flood', 'eps_abuse', 'normal']
+[[55  0  0  1]
+ [ 0 53  1  0]
+ [ 0  0 60  0]
+ [ 0  0  1 74]]
+
+Tree rules:
+|--- sch_hkpacket__SCHEDULEACTIVITYSUCCESSCOUNT__delta <= 603.50
+|   |--- genrw_hk_tlm_t__count <= 18.50
+|   |   |--- generic_adcs_gnc__B_FIELD_ECIF_X__max <= -0.00
+|   |   |   |--- class: adcs_abuse
+|   |   |--- generic_adcs_gnc__B_FIELD_ECIF_X__max >  -0.00
+|   |   |   |--- generic_adcs_di__PERCENTON3__mean <= 0.17
+|   |   |   |   |--- class: eps_abuse
+|   |   |   |--- generic_adcs_di__PERCENTON3__mean >  0.17
+|   |   |   |   |--- class: normal
+|   |--- genrw_hk_tlm_t__count >  18.50
+|   |   |--- class: command_flood
+|--- sch_hkpacket__SCHEDULEACTIVITYSUCCESSCOUNT__delta >  603.50
+|   |--- genrw_hk_tlm_t__MOMENTUM_NMS_1__max <= 0.00
+|   |   |--- generic_adcs_gnc__RW_MOMENTUM_Z__max <= 0.00
+|   |   |   |--- generic_adcs_gnc__RW_MOMENTUM_Y__max <= 0.00
+|   |   |   |   |--- class: normal
+|   |   |   |--- generic_adcs_gnc__RW_MOMENTUM_Y__max >  0.00
+|   |   |   |   |--- class: eps_abuse
+|   |   |--- generic_adcs_gnc__RW_MOMENTUM_Z__max >  0.00
+|   |   |   |--- generic_adcs_ad__BVB_PREV_Y__min <= 0.00
+|   |   |   |   |--- class: eps_abuse
+|   |   |   |--- generic_adcs_ad__BVB_PREV_Y__min >  0.00
+|   |   |   |   |--- class: normal
+|   |--- genrw_hk_tlm_t__MOMENTUM_NMS_1__max >  0.00
+|   |   |--- generic_adcs_gnc__SVN_X__max <= -0.89
+|   |   |   |--- class: eps_abuse
+|   |   |--- generic_adcs_gnc__SVN_X__max >  -0.89
+|   |   |   |--- class: adcs_abuse
+
+
+=== random_forest_50 (4-class, chronological 70/30) ===
+               precision    recall  f1-score   support
+
+   adcs_abuse      1.000     1.000     1.000        56
+command_flood      1.000     1.000     1.000        54
+    eps_abuse      1.000     1.000     1.000        60
+       normal      1.000     1.000     1.000        75
+
+     accuracy                          1.000       245
+    macro avg      1.000     1.000     1.000       245
+ weighted avg      1.000     1.000     1.000       245
+labels: ['adcs_abuse', 'command_flood', 'eps_abuse', 'normal']
+[[56  0  0  0]
+ [ 0 54  0  0]
+ [ 0  0 60  0]
+ [ 0  0  0 75]]
+
+=== logistic_regression (4-class, chronological 70/30) ===
+               precision    recall  f1-score   support
+
+   adcs_abuse      0.949     1.000     0.974        56
+command_flood      1.000     0.926     0.962        54
+    eps_abuse      0.983     0.983     0.983        60
+       normal      0.961     0.973     0.967        75
+
+     accuracy                          0.971       245
+    macro avg      0.973     0.971     0.971       245
+ weighted avg      0.972     0.971     0.971       245
+labels: ['adcs_abuse', 'command_flood', 'eps_abuse', 'normal']
+[[56  0  0  0]
+ [ 1 50  0  3]
+ [ 1  0 59  0]
+ [ 1  0  1 73]]
