@@ -8,7 +8,7 @@ The attack scripts are mapped to techniques in [SPARTA](https://sparta.aerospace
 
 ## Attack runs
 
-These match the `eps_abuse`, `adcs_abuse` and `command_flood` labels in `Data/features_dataset.csv`. Each one runs for `RUN_SECONDS` (350 s by default) and sends the same rotation of harmless commands as `normal.rb` (no-ops and housekeeping requests, one a second), with the attack layered on top. That way the only difference from a normal run is the attack itself.
+These match the `eps_abuse`, `adcs_abuse` and `command_flood` labels in `Data/features_dataset.csv`. Each one runs for `RUN_SECONDS`, which is 350 s in these files. We raised it for the recordings in `Data/`, which are about 60 to 80 minutes long, so set it to whatever length you need before a run. Each script sends the same rotation of harmless commands as `normal.rb` (no-ops and housekeeping requests, one a second), with the attack layered on top. That way the only difference from a normal run is the attack itself.
 
 | Script | SPARTA | What it does |
 |---|---|---|
@@ -20,7 +20,7 @@ These match the `eps_abuse`, `adcs_abuse` and `command_flood` labels in `Data/fe
 
 | Script | What it does |
 |---|---|
-| `normal.rb` | The normal baseline, which matches the `normal` label in the dataset. It sends one harmless command a second for 350 s, the same commands the attack runs use, with no attack. |
+| `normal.rb` | The normal baseline, which matches the `normal` label in the dataset. It sends one harmless command a second for `RUN_SECONDS`, the same commands the attack runs use, with no attack. |
 | `benign_housekeeping.rb` | A second normal baseline that polls housekeeping from the cFS apps (SC, DS, LC, SBN, CI, HK, HS, MD) about 10 times a second. It loops forever, so stop it by hand. It's busier than `normal.rb` and is useful for checking that heavy but legitimate traffic doesn't get flagged as a command flood. |
 
 ## Probes
