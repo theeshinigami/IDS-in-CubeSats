@@ -8,6 +8,7 @@ Right now the repo has the data and a first baseline model. The TinyML/Pi part c
 
 ```
 Data/        telemetry CSVs and the windowed feature sets
+attacks/     COSMOS scripts for the attack and normal runs (see attacks/README.md)
 src/         baseline.py, the baseline training and evaluation script
 results/     results.json and report.txt from the last baseline run
 ```
